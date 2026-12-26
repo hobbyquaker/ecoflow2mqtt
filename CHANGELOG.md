@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.4
+
+### Changed
+
+- **The Docker image no longer contains npm** and is smaller (220 instead of 266 MB unpacked on
+  amd64). The dependencies are installed in a build stage; the image itself is Alpine with the Node
+  binary and the adapter, so vulnerability scanners no longer report the packages npm brings along.
+  Node 22, the user (uid 1000), the `/data` volume and the entry point are unchanged. `npm`, `npx`
+  and `yarn` are not available inside the container any more
+  ([#1](https://github.com/hobbyquaker/ecoflow2mqtt/pull/1) by @olie93 — thank you!).
+
+### Security
+
+- The Docker image ships updated dependencies. `ws` 8.23.4, which `mqtt` uses, fixes a
+  high-rated advisory ([GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr):
+  memory exhaustion through automatic pong replies). It is only in use when the broker is addressed
+  with `ws://` or `wss://`, and only that broker could exploit it. `ip-address` 10.7.8 is used only
+  for a connection through a SOCKS proxy.
+  An npm installation gets the same versions when it is installed again
+  (`npm install -g ecoflow2mqtt`).
+
 ## 0.3.3
 
 ### Fixed
