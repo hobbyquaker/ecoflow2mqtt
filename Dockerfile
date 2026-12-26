@@ -1,11 +1,21 @@
-FROM node:22-alpine
+ARG ALPINE_VERSION=3.25
+FROM node:22-alpine${ALPINE_VERSION} AS dependencies
 
 WORKDIR /app
-
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev
 
-COPY index.js config.js ./
+FROM alpine:${ALPINE_VERSION}
+
+# Keep npm and its dependencies in the build stage.
+RUN apk add --no-cache ca-certificates libstdc++ \
+    && addgroup -g 1000 node \
+    && adduser -D -u 1000 -G node node
+COPY --from=dependencies /usr/local/bin/node /usr/local/bin/node
+
+WORKDIR /app
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY package.json index.js config.js ./
 COPY lib/ ./lib/
 
 ENV NODE_ENV=production \
